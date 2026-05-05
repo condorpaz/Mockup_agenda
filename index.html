@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mockup — Agenda Digital</title>
+<style>
+/* ── RESET ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:15px;color:#1e293b;background:#f1f5f9;line-height:1.5}
+a{color:#ea580c;text-decoration:none}
+img{max-width:100%;display:block}
+
+/* ── DEMO BAR ── */
+.demo-bar{
+  position:fixed;bottom:0;left:0;right:0;z-index:9999;
+  background:#0f172a;padding:10px 20px;
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  box-shadow:0 -4px 20px rgba(0,0,0,0.4);
+}
+.demo-label{color:#94a3b8;font-size:12px;font-weight:600;white-space:nowrap;}
+.demo-steps{display:flex;align-items:center;gap:8px;}
+.demo-btn{
+  padding:7px 16px;border-radius:20px;border:2px solid #334155;
+  background:transparent;color:#94a3b8;font-size:13px;font-weight:600;
+  cursor:pointer;transition:all .2s;white-space:nowrap;
+}
+.demo-btn:hover{border-color:#ea580c;color:#fff;}
+.demo-btn.active{background:#ea580c;border-color:#ea580c;color:#fff;}
+.demo-arrow{color:#475569;font-size:16px;}
+.demo-note{color:#64748b;font-size:11.5px;margin-left:8px;}
+
+/* ── SCREENS ── */
+.screen{display:none;min-height:100vh;padding-bottom:80px;}
+.screen.active{display:block;}
+
+/* ── SITE HEADER ── */
+.site-header{background:#fff;border-bottom:1px solid #e2e8f0;position:sticky;top:0;z-index:100;height:70px;box-shadow:0 1px 6px rgba(0,0,0,0.06);}
+.header-inner{max-width:1180px;margin:0 auto;padding:0 24px;height:100%;display:flex;align-items:center;gap:24px;}
+.site-brand{font-size:20px;font-weight:800;color:#ea580c;white-space:nowrap;}
+.search-wrap{flex:1;max-width:600px;position:relative;}
+.search-input{width:100%;padding:10px 48px 10px 18px;border:2px solid #e2e8f0;border-radius:30px;font-size:14.5px;outline:none;background:#f8fafc;color:#1e293b;}
+.search-btn{position:absolute;right:4px;top:4px;background:#ea580c;color:#fff;border:none;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;}
+
+/* ── BREADCRUMB ── */
+.bc-bar{background:#fff;border-bottom:1px solid #e2e8f0;padding:10px 0;}
+.container{max-width:1180px;margin:0 auto;padding:0 24px;}
+.breadcrumb{display:flex;flex-wrap:wrap;gap:4px;list-style:none;font-size:13px;color:#64748b;}
+.breadcrumb li+li::before{content:'›';margin-right:4px;color:#cbd5e1;}
+.breadcrumb a{color:#ea580c;}
+.breadcrumb .active{color:#1e293b;font-weight:500;}
+
+/* ── HERO ── */
+.hero{background:linear-gradient(135deg,#1e293b 0%,#334155 100%);padding:52px 24px;text-align:center;}
+.hero h1{font-size:30px;font-weight:800;color:#fff;margin-bottom:10px;}
+.hero p{font-size:15px;color:rgba(255,255,255,0.7);margin-bottom:28px;}
+.hero .search-wrap{max-width:560px;margin:0 auto;}
+.hero .search-input{padding:13px 54px 13px 20px;font-size:15px;border-color:transparent;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,0.15);}
+.hero .search-btn{width:42px;height:42px;right:5px;top:5px;font-size:17px;}
+
+/* ══════════════════════════════════════
+   CARRUSEL
+══════════════════════════════════════ */
+.carousel-wrap{max-width:1180px;margin:32px auto 0;padding:0 24px;}
+.carousel{
+  position:relative;border-radius:14px;overflow:hidden;
+  box-shadow:0 8px 32px rgba(0,0,0,0.15);
+  height:220px;
+}
+.carousel-track{display:flex;height:100%;transition:transform .5s cubic-bezier(.4,0,.2,1);}
+.slide{
+  min-width:100%;height:100%;
+  display:flex;align-items:center;padding:36px 48px;
+  position:relative;overflow:hidden;
+}
+.slide-1{background:linear-gradient(120deg,#1e3a5f 0%,#2563eb 100%);}
+.slide-2{background:linear-gradient(120deg,#92400e 0%,#ea580c 100%);}
+.slide-3{background:linear-gradient(120deg,#14532d 0%,#16a34a 100%);}
+
+.slide::after{
+  content:'';position:absolute;right:-40px;top:-40px;
+  width:300px;height:300px;border-radius:50%;
+  background:rgba(255,255,255,0.05);
+}
+.slide::before{
+  content:'';position:absolute;right:80px;bottom:-60px;
+  width:200px;height:200px;border-radius:50%;
+  background:rgba(255,255,255,0.04);
+}
+.slide-content{position:relative;z-index:1;max-width:580px;}
+.slide-tag{
+  display:inline-block;background:rgba(255,255,255,0.2);
+  color:#fff;font-size:11.5px;font-weight:700;text-transform:uppercase;
+  letter-spacing:1px;padding:4px 12px;border-radius:20px;margin-bottom:14px;
+}
+.slide-title{font-size:26px;font-weight:800;color:#fff;line-height:1.2;margin-bottom:10px;}
+.slide-sub{font-size:14.5px;color:rgba(255,255,255,0.8);margin-bottom:22px;line-height:1.5;}
+.slide-cta{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:11px 24px;border-radius:30px;
+  background:#fff;font-size:14px;font-weight:700;
+  transition:all .15s;cursor:pointer;border:none;
+}
+.slide-1 .slide-cta{color:#2563eb;}
+.slide-2 .slide-cta{color:#ea580c;}
+.slide-3 .slide-cta{color:#16a34a;}
+.slide-cta:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,0,0,0.2);}
+
+.slide-icon{
+  position:absolute;right:60px;top:50%;transform:translateY(-50%);
+  font-size:90px;opacity:0.15;line-height:1;
+}
+
+/* Controles del carrusel */
+.carousel-prev,.carousel-next{
+  position:absolute;top:50%;transform:translateY(-50%);z-index:10;
+  background:rgba(255,255,255,0.2);border:none;color:#fff;
+  width:40px;height:40px;border-radius:50%;cursor:pointer;
+  font-size:18px;display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(4px);transition:background .15s;
+}
+.carousel-prev{left:14px;}
+.carousel-next{right:14px;}
+.carousel-prev:hover,.carousel-next:hover{background:rgba(255,255,255,0.35);}
+
+.carousel-dots{
+  position:absolute;bottom:14px;left:50%;transform:translateX(-50%);
+  display:flex;gap:7px;z-index:10;
+}
+.dot{
+  width:8px;height:8px;border-radius:50%;
+  background:rgba(255,255,255,0.4);cursor:pointer;transition:all .2s;border:none;
+}
+.dot.active{background:#fff;width:24px;border-radius:4px;}
+
+/* ── SECTION ── */
+.section{padding:36px 0;}
+.section-title{font-size:20px;font-weight:700;margin-bottom:6px;}
+.section-sub{color:#64748b;font-size:14px;margin-bottom:24px;}
+
+/* ── RUBROS GRID ── */
+.rubros-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;}
+.rubro-card{
+  background:#fff;border:1px solid #e2e8f0;border-radius:10px;
+  padding:24px 14px;text-align:center;cursor:pointer;
+  transition:all .2s;display:block;color:#1e293b;
+}
+.rubro-card:hover{border-color:#ea580c;box-shadow:0 6px 20px rgba(234,88,12,.12);transform:translateY(-2px);}
+.rubro-icon{font-size:36px;margin-bottom:10px;}
+.rubro-name{font-weight:700;font-size:13.5px;}
+.rubro-count{color:#64748b;font-size:12px;margin-top:3px;}
+
+/* ── COMERCIO CARDS ── */
+.comercios-list{display:flex;flex-direction:column;gap:14px;}
+.comercio-card{
+  background:#fff;border:1px solid #e2e8f0;border-radius:10px;
+  box-shadow:0 1px 3px rgba(0,0,0,0.07);
+  display:flex;align-items:center;gap:20px;padding:18px 22px;
+  transition:all .18s;cursor:pointer;
+}
+.comercio-card:hover{border-color:#ea580c;box-shadow:0 4px 16px rgba(234,88,12,.1);}
+.comercio-logo{
+  width:72px;height:72px;border-radius:10px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:30px;border:1px solid #e2e8f0;overflow:hidden;
+}
+.comercio-info{flex:1;}
+.comercio-name{font-size:17px;font-weight:700;margin-bottom:3px;}
+.comercio-loc{color:#64748b;font-size:13px;margin-bottom:6px;}
+.comercio-desc{font-size:13.5px;color:#475569;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.badge-ofertas{display:inline-flex;align-items:center;gap:4px;background:#fff7ed;color:#ea580c;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;margin-top:6px;}
+.card-arrow{color:#94a3b8;font-size:22px;flex-shrink:0;}
+
+/* ── COMERCIO PAGE ── */
+.comercio-header-section{background:#fff;border-bottom:1px solid #e2e8f0;padding:32px 0;}
+.comercio-header-inner{display:flex;align-items:flex-start;gap:28px;}
+.logo-big{
+  width:110px;height:110px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:48px;border:2px solid #e2e8f0;flex-shrink:0;
+  background:linear-gradient(135deg,#fef3c7,#fde68a);
+}
+.comercio-title{font-size:26px;font-weight:800;margin-bottom:6px;}
+.comercio-meta{display:flex;flex-wrap:wrap;gap:16px;color:#64748b;font-size:14px;margin-bottom:10px;}
+.comercio-meta span{display:flex;align-items:center;gap:5px;}
+.comercio-desc-full{font-size:14.5px;color:#475569;max-width:680px;}
+
+/* ── OFERTAS ── */
+.ofertas-section{padding:28px 0;}
+.ofertas-title{font-size:18px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:10px;}
+.tag-badge{background:#ea580c;color:#fff;padding:2px 10px;border-radius:20px;font-size:13px;font-weight:500;}
+.ofertas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;}
+
+.oferta-card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;transition:all .18s;box-shadow:0 1px 3px rgba(0,0,0,0.06);}
+.oferta-card:hover{box-shadow:0 4px 16px rgba(0,0,0,0.1);transform:translateY(-2px);}
+.oferta-img-wrap{height:170px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:60px;position:relative;}
+.oferta-body{padding:14px 16px;}
+.oferta-cat{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#ea580c;margin-bottom:5px;}
+.oferta-nombre{font-size:14.5px;font-weight:700;margin-bottom:10px;line-height:1.3;}
+.precio-orig{font-size:13px;color:#94a3b8;text-decoration:line-through;margin-bottom:2px;}
+.precio-of{font-size:22px;font-weight:800;color:#16a34a;line-height:1;}
+.desc-badge{display:inline-block;background:#fef2f2;color:#dc2626;padding:2px 7px;border-radius:4px;font-size:11.5px;font-weight:700;margin:6px 0;}
+.vence{font-size:12px;color:#94a3b8;margin-top:8px;}
+.vence.urgente{color:#dc2626;font-weight:700;}
+
+.urgente-ribbon{
+  position:absolute;top:12px;right:-1px;
+  background:#dc2626;color:#fff;font-size:11px;font-weight:700;
+  padding:4px 10px 4px 12px;border-radius:4px 0 0 4px;
+  box-shadow:-2px 2px 6px rgba(220,38,38,.3);
+}
+
+.divider{border:none;border-top:2px solid #f1f5f9;margin:8px 0 28px;}
+.section-sub-title{font-size:17px;font-weight:700;margin-bottom:16px;color:#475569;}
+
+/* ── FOOTER ── */
+.site-footer{background:#1e293b;color:rgba(255,255,255,.6);padding:24px;text-align:center;font-size:13.5px;}
+.site-footer strong{color:rgba(255,255,255,.9);}
+
+/* ── PRODUCTO GRID ── */
+.productos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;}
+.prod-card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:22px 16px;text-align:center;cursor:pointer;transition:all .18s;}
+.prod-card:hover{border-color:#ea580c;transform:translateY(-2px);box-shadow:0 4px 14px rgba(234,88,12,.1);}
+.prod-name{font-weight:700;font-size:14px;margin-bottom:4px;}
+.prod-count{color:#64748b;font-size:12.5px;}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════════
+     BARRA DE NAVEGACIÓN DEL MOCKUP
+══════════════════════════════════════════════════════════════ -->
+<div class="demo-bar">
+  <span class="demo-label">📐 Vista previa del flujo</span>
+  <div class="demo-steps">
+    <button class="demo-btn active" id="btn1" onclick="goTo(1)">① Inicio</button>
+    <span class="demo-arrow">→</span>
+    <button class="demo-btn" id="btn2" onclick="goTo(2)">② Categoría</button>
+    <span class="demo-arrow">→</span>
+    <button class="demo-btn" id="btn3" onclick="goTo(3)">③ Comercio</button>
+  </div>
+  <span class="demo-note">Hacé clic en las pantallas para navegar</span>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════════
+     PANTALLA 1 — INICIO
+══════════════════════════════════════════════════════════════ -->
+<div class="screen active" id="s1">
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="site-brand">📍 Agenda Digital</div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero">
+    <h1>Descubrí las mejores ofertas cerca tuyo</h1>
+    <p>Ofertas de los comercios locales, actualizadas cada semana</p>
+    <div class="search-wrap">
+      <input class="search-input" placeholder="Buscar comercios, productos u ofertas…">
+      <button class="search-btn">🔍</button>
+    </div>
+  </div>
+
+  <!-- ══ CARRUSEL ══ -->
+  <div class="carousel-wrap">
+    <div class="carousel" id="carousel">
+      <div class="carousel-track" id="track">
+
+        <!-- Slide 1 -->
+        <div class="slide slide-1">
+          <div class="slide-content">
+            <span class="slide-tag">Para comerciantes</span>
+            <div class="slide-title">¿Tenés un comercio local?</div>
+            <div class="slide-sub">Publicá tus ofertas semanales y llegá a miles de vecinos que buscan los mejores precios cerca suyo.</div>
+            <button class="slide-cta">Publicá tus ofertas →</button>
+          </div>
+          <div class="slide-icon">🏪</div>
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="slide slide-2">
+          <div class="slide-content">
+            <span class="slide-tag">Simple y sin complicaciones</span>
+            <div class="slide-title">Nos mandás las fotos y los precios, nosotros hacemos el resto</div>
+            <div class="slide-sub">Cargamos tus ofertas por vos. Actualizaciones semanales o mensuales según tu plan.</div>
+            <button class="slide-cta">Ver planes y precios →</button>
+          </div>
+          <div class="slide-icon">📸</div>
+        </div>
+
+        <!-- Slide 3 -->
+        <div class="slide slide-3">
+          <div class="slide-content">
+            <span class="slide-tag">Más clientes, más ventas</span>
+            <div class="slide-title">Miles de clientes buscan ofertas cerca suyo cada semana</div>
+            <div class="slide-sub">¿Tu negocio va a estar ahí cuando te busquen? Sumate y destacate en tu rubro.</div>
+            <button class="slide-cta">Contactanos hoy →</button>
+          </div>
+          <div class="slide-icon">📈</div>
+        </div>
+
+      </div><!-- track -->
+
+      <button class="carousel-prev" onclick="moveSlide(-1)">‹</button>
+      <button class="carousel-next" onclick="moveSlide(1)">›</button>
+
+      <div class="carousel-dots">
+        <button class="dot active" onclick="goSlide(0)"></button>
+        <button class="dot" onclick="goSlide(1)"></button>
+        <button class="dot" onclick="goSlide(2)"></button>
+      </div>
+    </div>
+  </div><!-- carousel-wrap -->
+
+  <!-- Rubros -->
+  <div class="container">
+    <div class="section">
+      <h2 class="section-title">Explorá por categoría</h2>
+      <p class="section-sub">Seleccioná un rubro para ver los productos disponibles</p>
+      <div class="rubros-grid">
+        <div class="rubro-card" onclick="goTo(2)">
+          <div class="rubro-icon">🔨</div>
+          <div class="rubro-name">Ferretería</div>
+          <div class="rubro-count">3 comercios</div>
+        </div>
+        <div class="rubro-card">
+          <div class="rubro-icon">💊</div>
+          <div class="rubro-name">Farmacia</div>
+          <div class="rubro-count">2 comercios</div>
+        </div>
+        <div class="rubro-card">
+          <div class="rubro-icon">🛒</div>
+          <div class="rubro-name">Supermercado</div>
+          <div class="rubro-count">5 comercios</div>
+        </div>
+        <div class="rubro-card">
+          <div class="rubro-icon">🖥️</div>
+          <div class="rubro-name">Electrónica</div>
+          <div class="rubro-count">4 comercios</div>
+        </div>
+        <div class="rubro-card">
+          <div class="rubro-icon">👗</div>
+          <div class="rubro-name">Indumentaria</div>
+          <div class="rubro-count">6 comercios</div>
+        </div>
+        <div class="rubro-card">
+          <div class="rubro-icon">📚</div>
+          <div class="rubro-name">Librería</div>
+          <div class="rubro-count">2 comercios</div>
+        </div>
+        <div class="rubro-card">
+          <div class="rubro-icon">🥖</div>
+          <div class="rubro-name">Panadería</div>
+          <div class="rubro-count">4 comercios</div>
+        </div>
+        <div class="rubro-card">
+          <div class="rubro-icon">🐾</div>
+          <div class="rubro-name">Veterinaria</div>
+          <div class="rubro-count">1 comercio</div>
+        </div>
+        <div class="rubro-card">
+          <div class="rubro-icon">⚽</div>
+          <div class="rubro-name">Deportes</div>
+          <div class="rubro-count">2 comercios</div>
+        </div>
+        <div class="rubro-card">
+          <div class="rubro-icon">👶</div>
+          <div class="rubro-name">Juguetería</div>
+          <div class="rubro-count">2 comercios</div>
+        </div>
+        <div class="rubro-card">
+          <div class="rubro-icon">🥩</div>
+          <div class="rubro-name">Carnicería</div>
+          <div class="rubro-count">3 comercios</div>
+        </div>
+        <div class="rubro-card">
+          <div class="rubro-icon">💄</div>
+          <div class="rubro-name">Perfumería</div>
+          <div class="rubro-count">2 comercios</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <strong>📍 Agenda Digital</strong> — Todas las ofertas de tu ciudad en un solo lugar.
+  </footer>
+</div><!-- /s1 -->
+
+
+<!-- ══════════════════════════════════════════════════════════════
+     PANTALLA 2 — CATEGORÍA
+══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="s2">
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="site-brand">📍 Agenda Digital</div>
+      <div class="search-wrap">
+        <input class="search-input" placeholder="Buscar comercios, productos u ofertas…">
+        <button class="search-btn">🔍</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Breadcrumb -->
+  <nav class="bc-bar">
+    <div class="container">
+      <ol class="breadcrumb">
+        <li><a href="#" onclick="goTo(1);return false;">Inicio</a></li>
+        <li><a href="#">Ferretería</a></li>
+        <li><a href="#">Herramientas de golpe</a></li>
+        <li class="active">Martillo</li>
+      </ol>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="section">
+      <h2 class="section-title">Comercios con ofertas de: <em>Martillo</em></h2>
+      <p class="section-sub">3 comercios encontrados en Villa María, Córdoba</p>
+
+      <div class="comercios-list">
+
+        <!-- Comercio 1 -->
+        <div class="comercio-card" onclick="goTo(3)">
+          <div class="comercio-logo" style="background:linear-gradient(135deg,#fef3c7,#fde68a);">🔨</div>
+          <div class="comercio-info">
+            <div class="comercio-name">Ferretería El Maestro</div>
+            <div class="comercio-loc">📍 Villa María, Córdoba — Av. Rivadavia 1240</div>
+            <div class="comercio-desc">Tu ferretería de confianza desde 1985. Herramientas, materiales y todo para la construcción y el hogar.</div>
+            <span class="badge-ofertas">🏷️ 4 ofertas activas</span>
+          </div>
+          <span class="card-arrow">›</span>
+        </div>
+
+        <!-- Comercio 2 -->
+        <div class="comercio-card">
+          <div class="comercio-logo" style="background:linear-gradient(135deg,#dbeafe,#bfdbfe);">🛠️</div>
+          <div class="comercio-info">
+            <div class="comercio-name">Ferretería El Tornillo</div>
+            <div class="comercio-loc">📍 Villa María, Córdoba — Sarmiento 540</div>
+            <div class="comercio-desc">Más de 30 años en el rubro. Especialistas en herramientas profesionales y equipos de seguridad.</div>
+            <span class="badge-ofertas">🏷️ 2 ofertas activas</span>
+          </div>
+          <span class="card-arrow">›</span>
+        </div>
+
+        <!-- Comercio 3 -->
+        <div class="comercio-card">
+          <div class="comercio-logo" style="background:linear-gradient(135deg,#dcfce7,#bbf7d0);">🏭</div>
+          <div class="comercio-info">
+            <div class="comercio-name">Distribuidora Herramientas SA</div>
+            <div class="comercio-loc">📍 Villa María, Córdoba — Parque Industrial, Lote 14</div>
+            <div class="comercio-desc">Mayorista y minorista. Las mejores marcas del mercado a precios de fábrica. Envíos a toda la región.</div>
+            <span class="badge-ofertas">🏷️ 6 ofertas activas</span>
+          </div>
+          <span class="card-arrow">›</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <strong>📍 Agenda Digital</strong> — Todas las ofertas de tu ciudad en un solo lugar.
+  </footer>
+</div><!-- /s2 -->
+
+
+<!-- ══════════════════════════════════════════════════════════════
+     PANTALLA 3 — COMERCIO
+══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="s3">
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="site-brand">📍 Agenda Digital</div>
+      <div class="search-wrap">
+        <input class="search-input" placeholder="Buscar comercios, productos u ofertas…">
+        <button class="search-btn">🔍</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Breadcrumb -->
+  <nav class="bc-bar">
+    <div class="container">
+      <ol class="breadcrumb">
+        <li><a href="#" onclick="goTo(1);return false;">Inicio</a></li>
+        <li><a href="#">Ferretería</a></li>
+        <li><a href="#" onclick="goTo(2);return false;">Martillo</a></li>
+        <li class="active">Ferretería El Maestro</li>
+      </ol>
+    </div>
+  </nav>
+
+  <!-- Header del comercio -->
+  <div class="comercio-header-section">
+    <div class="container">
+      <div class="comercio-header-inner">
+        <div class="logo-big">🔨</div>
+        <div>
+          <h1 class="comercio-title">Ferretería El Maestro</h1>
+          <div class="comercio-meta">
+            <span>📍 Villa María, Córdoba</span>
+            <span>🏠 Av. Rivadavia 1240</span>
+            <span>📞 (0353) 452-8800</span>
+            <span>🏷️ Ferretería</span>
+          </div>
+          <p class="comercio-desc-full">Tu ferretería de confianza desde 1985. Encontrá herramientas, materiales de construcción, pinturas, electricidad y todo para el hogar. Atención personalizada y los mejores precios de la zona.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- Ofertas destacadas -->
+    <div class="ofertas-section">
+      <h2 class="ofertas-title">
+        Ofertas de <span class="tag-badge">Martillo</span>
+      </h2>
+      <div class="ofertas-grid">
+
+        <!-- Oferta 1 -->
+        <div class="oferta-card">
+          <div class="oferta-img-wrap" style="background:#fef9ee;">
+            🔨
+            <div class="urgente-ribbon">¡Último día!</div>
+          </div>
+          <div class="oferta-body">
+            <div class="oferta-cat">Herramientas de golpe › Martillo</div>
+            <div class="oferta-nombre">Martillo carpintero mango madera 500g</div>
+            <div class="precio-orig">$12.000</div>
+            <div class="precio-of">$8.500</div>
+            <span class="desc-badge">-29%</span>
+            <div class="vence urgente">⏱ Vence hoy — ¡Última oportunidad!</div>
+          </div>
+        </div>
+
+        <!-- Oferta 2 -->
+        <div class="oferta-card">
+          <div class="oferta-img-wrap" style="background:#f0f9ff;">🔨</div>
+          <div class="oferta-body">
+            <div class="oferta-cat">Herramientas de golpe › Martillo</div>
+            <div class="oferta-nombre">Martillo de goma mango fibra de vidrio</div>
+            <div class="precio-orig">$6.500</div>
+            <div class="precio-of">$4.800</div>
+            <span class="desc-badge">-26%</span>
+            <div class="vence">⏱ Vence en 3 días</div>
+          </div>
+        </div>
+
+        <!-- Oferta 3 -->
+        <div class="oferta-card">
+          <div class="oferta-img-wrap" style="background:#f0fdf4;">🔨</div>
+          <div class="oferta-body">
+            <div class="oferta-cat">Herramientas de golpe › Martillo</div>
+            <div class="oferta-nombre">Maza demoledora 3kg mango antivibración</div>
+            <div class="precio-of">$22.000</div>
+            <div class="vence">⏱ Vence en 12 días</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- Otras ofertas -->
+    <div class="ofertas-section" style="padding-top:0;">
+      <h2 class="ofertas-title">Otras ofertas</h2>
+
+      <h3 class="section-sub-title">⚡ Electricidad</h3>
+      <div class="ofertas-grid" style="margin-bottom:28px;">
+        <div class="oferta-card">
+          <div class="oferta-img-wrap" style="background:#fef3c7;">🔌</div>
+          <div class="oferta-body">
+            <div class="oferta-cat">Electricidad › Taladro</div>
+            <div class="oferta-nombre">Taladro percutor 800W con maletín</div>
+            <div class="precio-orig">$52.000</div>
+            <div class="precio-of">$44.200</div>
+            <span class="desc-badge">-15%</span>
+            <div class="vence">⏱ Vence en 20 días</div>
+          </div>
+        </div>
+        <div class="oferta-card">
+          <div class="oferta-img-wrap" style="background:#fdf2f8;">🔌</div>
+          <div class="oferta-body">
+            <div class="oferta-cat">Electricidad › Amoladora</div>
+            <div class="oferta-nombre">Amoladora angular 115mm 750W</div>
+            <div class="precio-orig">$38.000</div>
+            <div class="precio-of">$31.500</div>
+            <span class="desc-badge">-17%</span>
+            <div class="vence">⏱ Vence en 20 días</div>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="section-sub-title">🔩 Fijaciones</h3>
+      <div class="ofertas-grid">
+        <div class="oferta-card">
+          <div class="oferta-img-wrap" style="background:#f0fdf4;">🔩</div>
+          <div class="oferta-body">
+            <div class="oferta-cat">Fijaciones › Destornillador</div>
+            <div class="oferta-nombre">Set destornilladores 12 piezas planos y philips</div>
+            <div class="precio-of">$18.500</div>
+            <div class="vence">⏱ Vence en 8 días</div>
+          </div>
+        </div>
+        <div class="oferta-card">
+          <div class="oferta-img-wrap" style="background:#eff6ff;">🔩</div>
+          <div class="oferta-body">
+            <div class="oferta-cat">Fijaciones › Tornillería</div>
+            <div class="oferta-nombre">Pack 500 tornillos autoperforantes 3.5x35</div>
+            <div class="precio-orig">$4.200</div>
+            <div class="precio-of">$3.100</div>
+            <span class="desc-badge">-26%</span>
+            <div class="vence">⏱ Vence en 15 días</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="site-footer">
+    <strong>📍 Agenda Digital</strong> — Todas las ofertas de tu ciudad en un solo lugar.
+  </footer>
+</div><!-- /s3 -->
+
+
+<script>
+// ── Navegación entre pantallas ──────────────────────────────────────────────
+function goTo(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.demo-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('s' + n).classList.add('active');
+  document.getElementById('btn' + n).classList.add('active');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+// ── Carrusel ────────────────────────────────────────────────────────────────
+let currentSlide = 0;
+const totalSlides = 3;
+let autoplay;
+
+function updateCarousel() {
+  document.getElementById('track').style.transform = `translateX(-${currentSlide * 100}%)`;
+  document.querySelectorAll('.dot').forEach((d, i) => {
+    d.classList.toggle('active', i === currentSlide);
+  });
+}
+
+function moveSlide(dir) {
+  currentSlide = (currentSlide + dir + totalSlides) % totalSlides;
+  updateCarousel();
+  resetAutoplay();
+}
+
+function goSlide(n) {
+  currentSlide = n;
+  updateCarousel();
+  resetAutoplay();
+}
+
+function resetAutoplay() {
+  clearInterval(autoplay);
+  autoplay = setInterval(() => moveSlide(1), 4500);
+}
+
+// Pausar en hover
+document.getElementById('carousel')?.addEventListener('mouseenter', () => clearInterval(autoplay));
+document.getElementById('carousel')?.addEventListener('mouseleave', resetAutoplay);
+
+// Iniciar autoplay
+resetAutoplay();
+</script>
+</body>
+</html>
